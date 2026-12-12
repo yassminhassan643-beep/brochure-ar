@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>CEFOTAX Augmented Reality</title>
+
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+    }
+  </style>
+</head>
+
+<body>
+
+<script>
+AFRAME.registerComponent('animated-gif', {
+  schema: {
+    src: {type: 'selector'}
+  },
+
+  init: function () {
+    this.canvas = document.createElement('canvas');
+    this.canvas.width = 512;
+    this.canvas.height = 512;
+
+    this.ctx = this.canvas.getContext('2d');
+
+    this.texture = new THREE.CanvasTexture(this.canvas);
+    this.texture.colorSpace = THREE.SRGBColorSpace;
+
+    this.texture.needsUpdate = true;
+    this.ready = false;
+
+    this.el.setAttribute('material', {
+      shader: 'flat',
+      transparent: true,
+      side: 'double',
+      depthWrite: false
+    });
+
+    const img = this.data.src;
+
+    const setup = () => {
+      if (!img.naturalWidth) return;
+
+      this.canvas.width = img.naturalWidth;
+      this.canvas.height = img.naturalHeight;
+
+      this.ready = true;
+    };
+
+    if (img.complete) {
+      setup();
+    } else {
+      img.addEventListener('load', setup);
+    }
+  },
+
+  tick: function () {
+    if (!this.ready) return;
+
+    const img = this.data.src;
+
+    this.ctx.clearRect(
+      0, 0, this.canvas.width, this.canvas.height
+    );
+
+    this.ctx.drawImage(
+      img, 0, 0, this.canvas.width, this.canvas.height
+    );
+
+    const mesh = this.el.getObject3D('mesh');
+
+    if (mesh) {
+      mesh.material.map = this.texture;
+      mesh.material.transparent = true;
+      mesh.material.needsUpdate = true;
+      this.texture.needsUpdate = true;
+    }
+  },
+
+  remove: function () {
+    this.texture.dispose();
+  }
+});
+</script>
+
+<a-scene
+  mindar-image="imageTargetSrc: ./targets.mind;"
+  color-space="sRGB"
+  renderer="colorManagement: true; physicallyCorrectLights: true"
+  vr-mode-ui="enabled: false"
+  device-orientation-permission-ui="enabled: false">
+
+  <a-assets>
+    <img id="stomach"
+      src="./Rotating%203D%20Stomach%20Anatomy.gif">
+
+    <img id="kidney"
+      src="./Urinary%20System%20Anatomical%20Turntable.gif">
+
+    <img id="uterus"
+      src="./Animated%20Uterus%20Anatomy%20Turntable.gif">
+
+    <img id="bladder"
+      src="./Rotating%20Bladder%20and%20Prostate%20Anatomy.gif">
+
+    <img id="liver"
+      src="./Animated%20Liver%20Anatomy%20Rotation%20Grid.gif">
+  </a-assets>
+
+  <a-camera position="0 0 0"
+    look-controls="enabled: false">
+  </a-camera>
+
+  <!-- Target 0: Stomach -->
+  <a-entity mindar-image-target="targetIndex: 0">
+    <a-plane
+      position="0 0 0.05"
+      width="1"
+      height="0.75"
+      animated-gif="src: #stomach">
+    </a-plane>
+  </a-entity>
+
+  <!-- Target 1: Liver and biliary system -->
+  <a-entity mindar-image-target="targetIndex: 1">
+    <a-plane
+      position="0 0 0.05"
+      width="1"
+      height="0.75"
+      animated-gif="src: #liver">
+    </a-plane>
+  </a-entity>
+
+  <!-- Target 2: Kidneys and ureters -->
+  <a-entity mindar-image-target="targetIndex: 2">
+    <a-plane
+      position="0 0 0.05"
+      width="1"
+      height="0.75"
+      animated-gif="src: #kidney">
+    </a-plane>
+  </a-entity>
+
+  <!-- Target 3: Bladder and prostate -->
+  <a-entity mindar-image-target="targetIndex: 3">
+    <a-plane
+      position="0 0 0.05"
+      width="1"
+      height="0.75"
+      animated-gif="src: #bladder">
+    </a-plane>
+  </a-entity>
+
+  <!-- Target 4: Uterus -->
+  <a-entity mindar-image-target="targetIndex: 4">
+    <a-plane
+      position="0 0 0.05"
+      width="1"
+      height="0.75"
+      animated-gif="src: #uterus">
+    </a-plane>
+  </a-entity>
+
+</a-scene>
+
+</body>
+</html>
